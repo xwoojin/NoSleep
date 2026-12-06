@@ -62,7 +62,7 @@ namespace NoSleep
             // Set up system tray icon
             _trayIcon = new NotifyIcon
             {
-                Icon = SystemIcons.Information, // Replace with a custom .ico file if needed
+                Icon = LoadTrayIcon(),
                 Text = "NoSleep (F15)",
                 ContextMenuStrip = contextMenu,
                 Visible = true
@@ -82,6 +82,13 @@ namespace NoSleep
             // Simulate F15 key press and release
             keybd_event(VK_F15, 0, 0, UIntPtr.Zero);
             keybd_event(VK_F15, 0, KEYEVENTF_KEYUP, UIntPtr.Zero);
+        }
+
+        private static Icon LoadTrayIcon()
+        {
+            // Load the embedded tray.ico at the small-icon size so the tray picks the crisp 16px image
+            using Stream? stream = typeof(NoSleepContext).Assembly.GetManifestResourceStream("NoSleep.tray.ico");
+            return stream != null ? new Icon(stream, SystemInformation.SmallIconSize) : SystemIcons.Application;
         }
 
         private bool IsStartupEnabled()
